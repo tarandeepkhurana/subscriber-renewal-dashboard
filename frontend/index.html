@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscription Tracker &amp; Renewal Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💳</text></svg>" />
+</head>
+<body>
+  <div class="app">
+    <header class="app__header">
+      <div>
+        <h1 class="app__title">Subscription Tracker</h1>
+        <p class="app__subtitle">
+          Recurring SaaS &amp; streaming spend, renewal alerts and live burn-rate simulation.
+        </p>
+      </div>
+      <div class="app__clock" id="reference-date-chip">
+        <span class="app__clock-label">Evaluated against</span>
+        <span class="app__clock-value" id="reference-date">—</span>
+      </div>
+    </header>
+
+    <!-- ── Metrics Row ─────────────────────────────────────────────── -->
+    <section class="metrics" aria-label="Dashboard metrics">
+      <article class="metric metric--burn">
+        <div class="metric__head">
+          <span class="metric__label">Total Monthly Burn Rate</span>
+          <span class="metric__icon" aria-hidden="true">🔥</span>
+        </div>
+        <p class="metric__value" id="metric-burn">$0.00</p>
+        <p class="metric__foot">
+          <span id="metric-burn-foot">Active subscriptions, normalised to a monthly rate</span>
+        </p>
+      </article>
+
+      <article class="metric metric--alerts">
+        <div class="metric__head">
+          <span class="metric__label">Upcoming Renewals Alert</span>
+          <span class="metric__icon" aria-hidden="true">⏰</span>
+        </div>
+        <p class="metric__value" id="metric-alerts">0</p>
+        <p class="metric__foot">
+          <span id="metric-alerts-foot">Billing within the next 7 days</span>
+        </p>
+      </article>
+
+      <article class="metric metric--savings">
+        <div class="metric__head">
+          <span class="metric__label">Simulated Savings</span>
+          <span class="metric__icon" aria-hidden="true">💤</span>
+        </div>
+        <p class="metric__value" id="metric-savings">$0.00</p>
+        <p class="metric__foot">
+          <span id="metric-savings-foot">Monthly cost held back by paused rows</span>
+        </p>
+      </article>
+    </section>
+
+    <div class="layout">
+      <!-- ── Entry Form ───────────────────────────────────────────── -->
+      <section class="panel panel--form">
+        <h2 class="panel__title">Add a subscription</h2>
+        <form id="subscription-form" class="form" novalidate>
+          <div class="field">
+            <label class="field__label" for="name">Service name</label>
+            <input class="field__input" type="text" id="name" name="name"
+                   placeholder="e.g. Netflix" maxlength="60" autocomplete="off" required />
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="cost">Cost</label>
+            <div class="field__currency">
+              <span class="field__prefix" id="currency-prefix">$</span>
+              <input class="field__input field__input--currency" type="number" id="cost" name="cost"
+                     placeholder="0.00" min="0.01" step="0.01" inputmode="decimal" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="billing_cycle">Billing cycle</label>
+            <select class="field__input" id="billing_cycle" name="billing_cycle" required>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="next_renewal_date">Next renewal date</label>
+            <input class="field__input" type="date" id="next_renewal_date" name="next_renewal_date" required />
+          </div>
+
+          <p class="form__error" id="form-error" role="alert" hidden></p>
+
+          <button class="btn btn--primary" type="submit" id="submit-btn">
+            <span class="btn__label">Track subscription</span>
+          </button>
+        </form>
+
+        <div class="panel__note">
+          <strong>Cost Uniformity Engine:</strong> yearly plans are divided by 12 on the
+          server so every metric compares like with like.
+        </div>
+      </section>
+
+      <!-- ── Subscription Grid ────────────────────────────────────── -->
+      <section class="panel panel--grid">
+        <div class="panel__header">
+          <h2 class="panel__title">Active subscriptions</h2>
+          <span class="panel__count" id="grid-count">0 tracked</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="grid">
+            <thead>
+              <tr>
+                <th scope="col">Service</th>
+                <th scope="col" class="num">Cost</th>
+                <th scope="col">Cycle</th>
+                <th scope="col" class="num">Monthly</th>
+                <th scope="col">Next renewal</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="num">Remove</th>
+              </tr>
+            </thead>
+            <tbody id="grid-body"></tbody>
+          </table>
+        </div>
+
+        <p class="empty" id="empty-state" hidden>
+          Nothing tracked yet — add your first subscription on the left.
+        </p>
+      </section>
+    </div>
+
+    <footer class="app__footer">
+      <span>All calculations, validations and state changes are performed server-side (FastAPI).</span>
+      <a href="/docs" target="_blank" rel="noopener">API docs →</a>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
