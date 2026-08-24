@@ -5,6 +5,7 @@ Serves the JSON API under /api/v1 and the static dashboard UI at /.
 
 from __future__ import annotations
 
+import mimetypes
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -17,6 +18,11 @@ from app.core.config import settings
 from app.core.exceptions import register_exception_handlers
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
+
+# Windows reads MIME types from the registry, where .js is sometimes mapped to
+# text/plain — which would stop the browser from loading the ES modules.
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
 
 
 def create_app() -> FastAPI:
